@@ -58,7 +58,7 @@ link_label = server_translate("Link to Project Repository", language_code)
   answers[bundleQuestions[not.answered]] <- notAnsweredLabel
   
   # We create sections of the rmd file
-  sections <- sapply(sectionsList, composeSections, answers = answers, language_code = language_code, save_as = save_as)
+  sections <- sapply(sectionsList, composeSections, answers = answers, language_code = language_code, save_as = save_as, answerList = answerList)
   
   references <- renderReferences(language_code = language_code)
   # combine everything together
@@ -71,7 +71,7 @@ link_label = server_translate("Link to Project Repository", language_code)
 }
 
 #' @rdname render_document
-composeSections <- function(section, answers = NULL, language_code = NULL, save_as){
+composeSections <- function(section, answers = NULL, language_code = NULL, save_as, answerList = NULL){
   # Creating a section
   # \\section{&SectionName}
   # First, we sketch the outline of the section
@@ -90,7 +90,7 @@ composeSections <- function(section, answers = NULL, language_code = NULL, save_
 save_as = save_as
 )
   # Generate the individual questions and their answers
-  questions <- sapply(section$Questions, composeQuestions, answers = answers, language_code = language_code, save_as)
+  questions <- sapply(section$Questions, composeQuestions, answers = answers, language_code = language_code, save_as = save_as, answerList = answerList)
   
   # Fill in the section Name, the text, and the generated questions
   body <- gsub("&SectionName", server_translate(section$Name, language_code), body)
@@ -108,7 +108,7 @@ save_as = save_as
 }
 
 #' @rdname render_document
-composeQuestions <- function(question, answers = answers, language_code = NULL, save_as){
+composeQuestions <- function(question, answers = answers, language_code = NULL, save_as, answerList = NULL){
   # This function takes a question (from the .json file), checks whether it is supposed to be shown
   # (based on the answers and the conditional statements from .json)
   # If it is supposed to be shown, the question and its answer is printed
@@ -144,7 +144,10 @@ composeQuestions <- function(question, answers = answers, language_code = NULL, 
     resp <- ifelse(
       answers[[question$Name]] == "NA",
       answers[[question$Name]],
-      server_translate(answers[[question$Name]], language_code)
+      server_translate(
+        answerTranslationKey(answers[[question$Name]], question$AnswerType, answerList),
+        language_code
+      )
     )
     
     # Change syntax based on output format
@@ -181,6 +184,40 @@ composeQuestions <- function(question, answers = answers, language_code = NULL, 
   body <- gsub("&Answer", answer, body)
 
   return(body)
+}
+
+#' Translation key of a stored answer
+#'
+#' @description `answerTranslationKey()` returns the key under which the translation of a
+#' stored answer is found in `i18n_locales.json`.
+#'
+#' The answer options of an item are defined in `questions.json` as `"label": "value"` pairs.
+#' The browser translates the *label* (see `radioButtonTranslatable()`), so the labels are the
+#' keys of the translation file, while `input$ind_n` holds the *value*. For most options the two
+#' are identical, but not for e.g. `BeforeExplain` where the label ends with a period/colon
+#' ("before any data were collected.") and the value does not. Translating the stored value
+#' directly therefore fails with a missing key and breaks the report generation.
+#'
+#' @param value The stored answer (the value of the option).
+#' @param answer_type The `AnswerType` of the question.
+#' @param answerList The `answerList` of the checklist.
+#' @noRd
+answerTranslationKey <- function(value, answer_type = NULL, answerList = NULL){
+  # Free text and options without a label/value pair: the answer is its own key
+  # (check for NULL first: `answerList[[NULL]]` is an error)
+  if(is.null(answer_type) || !answer_type %in% names(answerList) || !is.list(answerList[[answer_type]])){
+    return(value)
+  }
+
+  options <- answerList[[answer_type]]
+  label <- names(options)[match(value, unlist(options))]
+
+  # An answer that is not one of the defined options is its own key
+  if(is.na(label)){
+    return(value)
+  }
+
+  label
 }
 
 #' @rdname render_document
