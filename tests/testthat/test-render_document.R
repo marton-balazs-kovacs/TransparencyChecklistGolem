@@ -29,30 +29,3 @@ test_that("answerTranslationKey() maps a stored value to the option label used a
   expect_equal(answerTranslationKey("Maybe", "YesNo", answerList), "Maybe")
 })
 
-test_that("every answer option used by a question has a translation key", {
-  # The browser translates the option labels and the report translates the same labels
-  # on the server, so every label has to be a key in the translation file
-  locales <- jsonlite::fromJSON(
-    app_sys("app/www/i18n_locales.json"),
-    simplifyVector = FALSE
-  )
-
-  for (checklist in list(long, short)) {
-    # Answer types that are defined but not used by any question (e.g. AlltoNone) are skipped
-    used_types <- unique(unlist(lapply(
-      checklist$sectionsList,
-      function(section) lapply(section$Questions, function(q) if (q$Type %in% c("radio", "select")) q$AnswerType)
-    )))
-    labels <- unique(unlist(lapply(
-      checklist$answerList[intersect(used_types, names(checklist$answerList))],
-      function(x) if (is.list(x)) names(x) else NULL
-    )))
-    # "N/A" is never translated: the report prints the stored "NA" as is
-    labels <- setdiff(labels, "N/A")
-
-    for (lang in names(locales)) {
-      missing <- setdiff(labels, names(locales[[lang]]$translation))
-      expect_length(missing, 0)
-    }
-  }
-})

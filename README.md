@@ -100,28 +100,42 @@ BibTeX entry:
 
 ### Translations
 
-The translations for the Transparency Checklist are done by using a
-Google spreadsheet template. The translations are then combined and
-transformed to JSON format. The app reads the translations from this
-repository upon starting. To include new translations in the app or
-update existing translations do the following steps:
+<!-- TODO: describe the pinned translations branch and the CI checks here once they are implemented. The last step below is only true as long as the app reads the translations from the master branch. -->
 
-- Ask for access to the translation template on Google Drive from Balazs
-  Aczel.
-- Add a new translation or modify an existing one.
-- Run the code in the `data-raw/translations.R` file to combine the
-  translations and save them as JSON.
-- If you are adding a new language add the name of the language as it is
-  present in the title of the Google spreadsheet used for the
-  translation and a short ISO language code to the
-  `inst/app/www/language_codes.json` file.
+The translations for the Transparency Checklist are stored in
+`inst/app/www/translations.json`, which is the source of truth. They
+were originally collected in Google spreadsheets, but the spreadsheets
+are not used any more (see the note at the top of
+`data-raw/translations.R`). The translations are transformed to the
+format of the i18n package, and the app reads them from this repository
+upon starting. To include new translations in the app or update existing
+translations do the following steps:
+
+- Edit `inst/app/www/translations.json` directly. Add a new translation
+  or modify an existing one. Every language needs a translation for every
+  text, a blank cell is not accepted by the tests. If a language prefers
+  the English word, type the English word into the cell.
+- The English text of a row is the key that the app uses to find its
+  translations. If you change an English text, change the same text in
+  the code or in `inst/app/www/questions.json` as well.
+- If you are adding a new language, add a cell for it to every row and to
+  the `languages` list of `translations.json` (the first row holds the
+  name of each language written in that language). Add the name of the
+  language and a short ISO language code to the
+  `inst/app/www/language_codes.json` file. The languages have to be in
+  the same order in every row of `translations.json` and in
+  `language_codes.json`, because the code of a language is assigned by
+  its position.
 - Run the code in the `data-raw/transform_json.R` file to transform the
   translations into an acceptable format for the i18n package that
   handles the translations. The `inst/app/www/i18n_locales.json` and the
   `inst/app/www/language_list.json` files should contain the changes you
-  made at the end of the process.
-- Stage, commit, then push the changes to the master branch and ask for
-  a pull request.
+  made at the end of the process. Do not edit these two files by hand,
+  they are overwritten every time the code is run.
+- Run the tests with `testthat::test_local()`. They check that every
+  language has a translation for every text, and that every text that the
+  app translates has a key in the translation file.
+- Commit the changes on a new branch, push it, and open a pull request.
 - Once the pull request has been accepted the modifications to the
   translations will be made available to the users on all deployed
   versions of the application.

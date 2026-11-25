@@ -4,3 +4,6 @@
 .httr-oauth
 .DS_Store
 original_translations/
+# testthat writes these when a test fails
+tests/testthat/_problems/
+tests/testthat/testthat-problems.rds

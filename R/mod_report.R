@@ -12,7 +12,7 @@ mod_report_ui <- function(id){
   tagList(
     absolutePanel(
       shinyWidgets::dropdown(
-        h4('Generate and Download Report') |> with_i18n(NULL),
+        h4('Generate & Download Report') |> with_i18n(NULL),
         shinyWidgets::pickerInput(
           inputId = NS(id, "save_as"),
           label = "Format",

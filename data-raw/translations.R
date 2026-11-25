@@ -1,3 +1,23 @@
+# PROVENANCE ONLY: do not use this script to update the translations.
+#
+# This script created inst/app/www/translations.json from the translation
+# spreadsheets, one "<Language> Translations - Transparency Checklist.xlsx" per
+# language. The spreadsheets are kept in a private Google Drive and are not part
+# of this repository. The translations were last imported from them in commit
+# 0e06024 (2023-05-24).
+#
+# Since 2026-11-25 inst/app/www/translations.json is the source of truth for the
+# translations. Change that file directly and run data-raw/transform_json.R to
+# regenerate inst/app/www/i18n_locales.json. The spreadsheets are not read any
+# more and are not kept in sync with the JSON. The line that writes the file is
+# commented out at the bottom, so running this script can not overwrite the
+# current translations. The check for blank cells is kept for the case that the
+# script is ever revived.
+#
+# Known difference from the spreadsheets:
+#   * Korean "About": the cell is blank in the spreadsheet. The translation in
+#     translations.json was set directly on 2026-11-25.
+
 # Code to transform the translations from spreadsheets to JSON
 # Load the translations from a google drive
 # Loading pacakges
@@ -53,9 +73,34 @@ for(i in seq_along(files)){
   translation_df[[languages[i]]][1] <- gsub("\\]", "", translation_df[[languages[i]]][1])
 }
 
+# Stop if any cell is blank. A blank cell cannot be told apart from a translation
+# that was forgotten, and it ends up as null in the JSON files. If a language
+# prefers to keep the English text, type it into the cell.
+blank <- vapply(
+  translation_df,
+  function(x) {
+    x <- as.character(x)
+    is.na(x) | trimws(x) == ""
+  },
+  logical(nrow(translation_df))
+)
+
+if (any(blank)) {
+  blank_cells <- which(blank, arr.ind = TRUE)
+  stop(
+    "Blank translations in the spreadsheets, fill them in before generating the JSON:\n",
+    paste0(
+      "  - ", colnames(translation_df)[blank_cells[, "col"]], ": \"",
+      substr(translation_df$English[blank_cells[, "row"]], 1, 60), "\"",
+      collapse = "\n"
+    ),
+    call. = FALSE
+  )
+}
+
 # Transform into a list
 translations <- df2list(translation_df)
 
-# Save translations
-jsonlite::write_json(translations, here("./inst/app/www/translations.json"), pretty=TRUE)
+# Save translations (disabled, see the note at the top of the file)
+# jsonlite::write_json(translations, here("./inst/app/www/translations.json"), pretty=TRUE)
 
