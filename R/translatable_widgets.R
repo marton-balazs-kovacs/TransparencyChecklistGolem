@@ -78,7 +78,7 @@ radioButtonTranslatableOption <- function(choice, inputId) {
 #' @param rows The number of rows of the text area.
 textAreaInputTranslatable <- function(inputId, rows) {
   div(class = "form-group shiny-input-container",
-      tags$label(class = "control-label", id = inputId, `for` = inputId),
+      tags$label(class = "control-label", id = sprintf("%s-label", inputId), `for` = inputId),
       tags$textarea(class = "form-control", id = inputId, rows = rows)
   )
 }

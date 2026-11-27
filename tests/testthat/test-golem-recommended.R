@@ -26,6 +26,36 @@ test_that("app ui", {
   }
 })
 
+test_that("no element id is used twice in the app ui", {
+  # With two elements with the same id getElementById() returns the first one and
+  # a label that points to the id is linked to the wrong element (the label of the
+  # explanation box had the id of its textarea)
+  for (short_checklist in c(FALSE, TRUE)) {
+    ui <- with_golem_options(
+      list(
+        short_checklist = short_checklist,
+        checklist = if (short_checklist) short else long
+      ),
+      app_ui()
+    )
+    html <- as.character(htmltools::renderTags(ui)$html)
+    ids <- regmatches(html, gregexpr('\\sid="[^"]*"', html))[[1]]
+    ids <- sub('^\\sid="', "", sub('"$', "", ids))
+
+    # Make sure that the test really found the ids of the questions
+    expect_gt(length(ids), 50)
+    duplicated_ids <- unique(ids[duplicated(ids)])
+    expect(
+      length(duplicated_ids) == 0,
+      paste0(
+        "These ids are used by more than one element (",
+        if (short_checklist) "short" else "long", " checklist):\n",
+        paste0("  - ", duplicated_ids, collapse = "\n")
+      )
+    )
+  }
+})
+
 test_that("app server", {
   server <- app_server
   expect_type(server, "closure")
