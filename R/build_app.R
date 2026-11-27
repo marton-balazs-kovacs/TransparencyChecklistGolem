@@ -134,7 +134,7 @@ switchButtons <- function(ind, id = NULL, answers = NULL){
     "select"    = pickerInputTranslatable (inputId = ind$Name, choices = answerOptions),
     "radio"     = radioButtonTranslatable  (inputId = ind$Name, choices = answerOptions),
     "textInput" = textInput                (inputId = ind$Name, label = with_i18n(ind$Label, ind$Label)),
-    "textArea"  = textAreaInputTranslatable(inputId = ind$Name, placeholder = answerOptions, rows = 6)
+    "textArea"  = textAreaInputTranslatable(inputId = ind$Name, rows = 6)
   )
 }
 

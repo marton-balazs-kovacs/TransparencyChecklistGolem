@@ -8,17 +8,6 @@ with_golem_options <- function(options, code) {
 }
 
 test_that("app ui", {
-  # mod_language_ui() downloads the list of the languages, the test should not
-  # depend on the network
-  downloads <- 0
-  local_mocked_bindings(
-    read_json = function(...) {
-      downloads <<- downloads + 1
-      list(English = "en")
-    },
-    .package = "jsonlite"
-  )
-
   for (short_checklist in c(FALSE, TRUE)) {
     ui <- with_golem_options(
       list(
@@ -29,9 +18,6 @@ test_that("app ui", {
     )
     golem::expect_shinytaglist(ui)
   }
-
-  # Make sure that the download was really replaced
-  expect_equal(downloads, 2)
 
   # Check that formals have not been removed
   fmls <- formals(app_ui)

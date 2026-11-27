@@ -117,22 +117,39 @@ get_language <- function(
   )
 }
 
+#' Read the translations
+#'
+#' @description The translations are part of the app (inst/app/www/i18n_locales.json),
+#' so the code and the translations that are deployed together always match. The file
+#' does not change while the app is running, so it is read only once per R process.
+#'
+#' @param path character. Path to the JSON file containing the translations
+#'
+#' @noRd
+translations_cache <- new.env(parent = emptyenv())
+
+read_translations <- function(path = app_sys("app/www/i18n_locales.json")) {
+  if (is.null(translations_cache[[path]])) {
+    translations_cache[[path]] <- rjson::fromJSON(file = path)
+  }
+
+  translations_cache[[path]]
+}
+
 #' Server side translator
-#' 
+#'
 #' @description This is a simple function for doing server side translations.
 #' Not an ideal solution but I do not want to use shiny.i18n on top of the gemstones' functions.
 #' @param i18n character. Key of text to be translated
 #' @param language_code character. Language code of the output language
-#' @param local character. Either a path or a URL to the JSON file containing the translations
-#' 
+#'
 #' @noRd
-server_translate <- function(i18n, language_code = NULL, local = "https://raw.githubusercontent.com/marton-balazs-kovacs/TransparencyChecklistGolem/master/inst/app/www/i18n_locales.json") {
+server_translate <- function(i18n, language_code = NULL) {
   # Get the JSON containing localization
-  # Use app_sys("app/www/i18n_locales.json") for loading the translations from a local file
-  local <- rjson::fromJSON(file = local)
-  
+  locales <- read_translations()
+
   # Filter by language code
-  lang <- purrr::pluck(local, language_code, "translation")
+  lang <- purrr::pluck(locales, language_code, "translation")
   
   # Remove semicolon from the i18n code automatically
   # Not a generalized solution but an easy DIV for our case

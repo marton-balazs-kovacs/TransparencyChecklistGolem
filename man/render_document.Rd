@@ -17,9 +17,21 @@ composeRmd(
   short_checklist = NULL
 )
 
-composeSections(section, answers = NULL, language_code = NULL, save_as)
+composeSections(
+  section,
+  answers = NULL,
+  language_code = NULL,
+  save_as,
+  answerList = NULL
+)
 
-composeQuestions(question, answers = answers, language_code = NULL, save_as)
+composeQuestions(
+  question,
+  answers = answers,
+  language_code = NULL,
+  save_as,
+  answerList = NULL
+)
 
 renderReferences(language_code = NULL)
 }

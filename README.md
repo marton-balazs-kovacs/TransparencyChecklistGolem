@@ -100,15 +100,15 @@ BibTeX entry:
 
 ### Translations
 
-<!-- TODO: describe the pinned translations branch and the CI checks here once they are implemented. The last step below is only true as long as the app reads the translations from the master branch. -->
-
 The translations for the Transparency Checklist are stored in
 `inst/app/www/translations.json`, which is the source of truth. They
 were originally collected in Google spreadsheets, but the spreadsheets
 are not used any more (see the note at the top of
 `data-raw/translations.R`). The translations are transformed to the
-format of the i18n package, and the app reads them from this repository
-upon starting. To include new translations in the app or update existing
+format of the i18n package. They are part of the app: the app reads the
+bundled files (`inst/app/www/i18n_locales.json` and
+`inst/app/www/language_list.json`) and does not download anything when it
+starts. To include new translations in the app or update existing
 translations do the following steps:
 
 - Edit `inst/app/www/translations.json` directly. Add a new translation
@@ -136,6 +136,38 @@ translations do the following steps:
   language has a translation for every text, and that every text that the
   app translates has a key in the translation file.
 - Commit the changes on a new branch, push it, and open a pull request.
-- Once the pull request has been accepted the modifications to the
-  translations will be made available to the users on all deployed
-  versions of the application.
+- The translations are part of the app, so a deployed app gets the
+  modifications only when it is updated to a version that includes them.
+  Apps that are already deployed do not change.
+
+### Tests and deployment
+
+The tests run on GitHub for every pull request and every push to the
+master branch (`.github/workflows/ci.yml`). To run them locally use
+`testthat::test_local()`. Among other things, they check that every text
+that the app translates has a translation in every language, that the
+generated translation files match `inst/app/www/translations.json`, that
+`R/sysdata.rda` matches the question files, and that the report can be
+generated in Word, RTF, and HTML format. The tests do not need an
+internet connection. The PDF output is compiled by xelatex and needs
+fonts that are installed on the computer, so the PDF test is skipped on
+GitHub. It runs on your computer if `xelatex` (for example from
+`tinytex::install_tinytex()`) and the FreeSerif font (on Linux Mint or
+Ubuntu: `sudo apt install fonts-freefont-ttf`) are installed, and
+renders the report in six languages with different scripts.
+
+Protect the master branch in the settings of the GitHub repository:
+require a pull request and require the `check` status to pass before
+merging.
+
+Before deploying a new version:
+
+- Make sure that the tests passed on the master branch.
+- Run `testthat::test_local()` on your computer with xelatex and the
+  FreeSerif font installed, and check that the PDF test was not skipped.
+- Start the app, answer the first item of the preregistration section
+  with “Yes” so that the conditional items are shown, and generate the
+  report in all four formats.
+- Change the language in the app and check that the texts change.
+- Update every copy of the app that is deployed, because the translations
+  are part of the deployed version.
