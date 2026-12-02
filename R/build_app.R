@@ -41,7 +41,7 @@ customField <- function(ind, id = NULL, answers = NULL){
     # the guidance text can itself be conditional
     if(is.null(ind$Depends)){
       fluidRow(column(1),
-               column(10, br(), strong(ind$Label)),
+               column(10, br(), strong(with_i18n(ind$Label, ind$Label))),
                column(1))
     } else{
       # Add module id
@@ -49,7 +49,7 @@ customField <- function(ind, id = NULL, answers = NULL){
       
       conditionalPanel(condition = depends,
                        fluidRow(column(1), 
-                                column(10, br(), strong(ind$Label)),
+                                column(10, br(), strong(with_i18n(ind$Label, ind$Label))),
                                 column(1))
                        )
     }

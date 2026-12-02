@@ -100,6 +100,35 @@ test_that("every translation the interface asks for is in the translation file",
   expect_keys_in_translation_file(keys)
 })
 
+test_that("every text of the checklist is marked for translation in the interface", {
+  # The test above checks the keys that are marked in the HTML. A text that is
+  # written without with_i18n() is not marked, so it stays in English in every
+  # language (it happened with the heading "The preregistration fully describes...").
+  # Look for the texts of the checklist definition instead.
+  for (name in names(checklists)) {
+    checklist <- checklists[[name]]
+    marked <- i18n_key(client_i18n_keys(mod_sections_ui("sections", checklist = checklist)))
+
+    questions <- unlist(lapply(checklist$sectionsList, function(section) section$Questions), recursive = FALSE)
+    texts <- c(
+      unlist(lapply(checklist$sectionsList, function(section) c(section$Name, section$Label))),
+      unlist(lapply(questions, function(question) question$Label))
+    )
+    texts <- unique(texts[nzchar(texts)])
+    expect_gt(length(texts), 20)
+
+    unmarked <- texts[!i18n_key(texts) %in% marked]
+    expect(
+      length(unmarked) == 0,
+      paste0(
+        "These texts are not marked for translation in the interface (", name, " checklist):\n",
+        paste0("  - ", substr(unmarked, 1, 100), collapse = "\n"),
+        "\nWrap them with with_i18n()."
+      )
+    )
+  }
+})
+
 test_that("every placeholder in the interface is translated", {
   # A placeholder that is written as plain text is shown in English in every
   # language (it was "bla" in the explanation box). Mark it with
