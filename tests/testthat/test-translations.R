@@ -17,8 +17,8 @@ test_that("every language translates every key", {
     paste0(
       "Some keys are not translated:\n",
       paste0("  - ", problems, collapse = "\n"),
-      "\nA key that is missing or empty in a language breaks the report generation ",
-      "(server) or leaves the text untranslated (browser) for that language."
+      "\nA key that is missing or empty in a language leaves the text in English in the ",
+      "browser, and the report uses the English text with a warning for that language."
     )
   )
 })
@@ -197,19 +197,53 @@ test_that("the app reads its translations from the files that are bundled with i
   )
 })
 
-test_that("languages are in the same order in translations.json and language_codes.json", {
-  # transform_json.R gives every language its code by its position, so a language
-  # at the wrong position silently gets the code of another language
+test_that("translations.json and language_codes.json list the same languages", {
+  # transform_json.R matches a language with its code by the name of the language
+  # (the order does not matter), so a language that is missing or is spelled
+  # differently in one of the places would be left out or would stop the script
   translations <- jsonlite::fromJSON(app_sys("app/www/translations.json"), simplifyVector = FALSE)
   codes <- jsonlite::fromJSON(app_sys("app/www/language_codes.json"), simplifyVector = FALSE)
+  languages <- unlist(translations$languages)
 
-  expect_equal(unlist(translations$languages), names(codes))
-  same_order <- vapply(
+  expect_equal(anyDuplicated(languages), 0L)
+  expect_setequal(names(codes), languages)
+  # A code identifies one language: i18n_locales.json is keyed by it
+  expect_equal(anyDuplicated(unlist(codes)), 0L)
+
+  same_languages <- vapply(
     translations$translation,
-    function(row) identical(names(row), names(codes)),
+    function(row) !anyDuplicated(names(row)) && setequal(names(row), languages),
     logical(1)
   )
-  expect_true(all(same_order))
+  expect(
+    all(same_languages),
+    paste0(
+      "These rows of translations.json do not have exactly the languages of the `languages` list:\n",
+      paste0("  - ", vapply(translations$translation[!same_languages], function(row) row$English[[1]], character(1)), collapse = "\n")
+    )
+  )
+})
+
+test_that("no key of i18n_locales.json contains a semicolon, and no two texts share a key", {
+  # The browser (jquery-i18next) splits the data-i18n attribute at every
+  # semicolon, so it can not find a key that contains one. The semicolons are
+  # removed from the key, see i18n_key(), but the text that is shown keeps them.
+  for (code in names(read_locales())) {
+    keys <- names(read_locales()[[code]]$translation)
+    with_semicolon <- keys[grepl(";", keys, fixed = TRUE)]
+    expect(
+      length(with_semicolon) == 0,
+      paste0(code, ": these keys contain a semicolon:\n", paste0("  - ", with_semicolon, collapse = "\n"))
+    )
+  }
+
+  # Two English texts that differ only by a semicolon would end up under one key,
+  # and one of the translations would be lost
+  translations <- jsonlite::fromJSON(app_sys("app/www/translations.json"), simplifyVector = FALSE)
+  english <- vapply(translations$translation, function(row) row$English[[1]], character(1))
+  keys <- i18n_key(english)
+  expect_equal(keys[duplicated(keys)], character(0))
+  expect_equal(length(keys), length(english_keys()))
 })
 
 test_that("i18n_locales.json and language_list.json are generated from translations.json", {

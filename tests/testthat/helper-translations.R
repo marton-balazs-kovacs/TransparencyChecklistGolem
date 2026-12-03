@@ -4,11 +4,16 @@
 # `inst/app/www/i18n_locales.json`:
 #   * the browser, through the `data-i18n` attributes added by `with_i18n()`
 #   * the server, through `server_translate()` when the report is composed
-# A key that is not in the file leaves text untranslated in the browser and
-# stops the report generation on the server.
+# A key that is not translated in a language leaves the text in English (browser)
+# or falls back to the English text with a warning (server, see
+# `server_translate()`). The app still works, but the language is incomplete, so
+# the tests treat every gap as a failure.
 #
-# At runtime the app fetches the file from the master branch on GitHub, so the
-# copy that is tested here becomes the live one as soon as it is merged.
+# The file is bundled with the app, so the copy that is tested here is the copy
+# that is deployed.
+#
+# The keys are the English texts without semicolons. The tests use the package's
+# own i18n_key() for that, so the rule is defined in one place.
 
 # The translation file: list(language code = list(translation = list(key = text)))
 read_locales <- local({
@@ -23,11 +28,6 @@ read_locales <- local({
     cache
   }
 })
-
-# `with_i18n()` and `server_translate()` both drop semicolons from the key
-i18n_key <- function(x) {
-  gsub(";", "", x, fixed = TRUE)
-}
 
 is_usable_translation <- function(x) {
   is.character(x) && length(x) == 1 && !is.na(x) && nzchar(trimws(x))
@@ -56,6 +56,16 @@ translation_problems <- function() {
   }
 
   problems
+}
+
+# Answers like a person who answered the whole checklist. Every item is answered
+# with "Yes", so that all the conditional items are shown, and the preregistration
+# item with the answer that shows the explanation box.
+report_answers <- function() {
+  scenarios <- report_scenarios(long)
+  answers <- Filter(function(x) identical(x$ind_3, "at another time, explain"), scenarios)[[1]]
+  answers$ind_3_explain <- "An explanation"
+  answers
 }
 
 # Expect that the app asks only for keys which exist in the translation file.

@@ -2,15 +2,6 @@
 # example a backslash in a translation, which LaTeX reads as a command) is found
 # before the app is deployed.
 
-# Every item is answered with "Yes", so that all the conditional items are shown,
-# and the preregistration item with the answer that shows the explanation box
-report_answers <- function() {
-  scenarios <- report_scenarios(long)
-  answers <- Filter(function(x) identical(x$ind_3, "at another time, explain"), scenarios)[[1]]
-  answers$ind_3_explain <- "An explanation"
-  answers
-}
-
 # Render the report into a new temporary directory, and return the path of the
 # output file and its size. The directory is always removed.
 render_test_report <- function(language, save_as, extension) {
@@ -18,8 +9,11 @@ render_test_report <- function(language, save_as, extension) {
   dir.create(directory)
   on.exit(unlink(directory, recursive = TRUE))
 
-  writeLines(
-    composeRmd(
+  # A missing translation does not stop the report, it uses the English text and
+  # gives a warning (see server_translate()). The report has to be complete in
+  # every language, so a warning here is a failure.
+  expect_no_warning(
+    rmd <- composeRmd(
       answers = report_answers(),
       sectionsList = long$sectionsList,
       headList = long$headList,
@@ -27,9 +21,9 @@ render_test_report <- function(language, save_as, extension) {
       language_code = language,
       save_as = save_as,
       short_checklist = FALSE
-    ),
-    file.path(directory, "report.Rmd")
+    )
   )
+  writeLines(rmd, file.path(directory, "report.Rmd"))
 
   output <- file.path(directory, paste0("report.", extension))
   # LaTeX reports warnings about the fixed header of the report (for example from

@@ -29,3 +29,32 @@ test_that("answerTranslationKey() maps a stored value to the option label used a
   expect_equal(answerTranslationKey("Maybe", "YesNo", answerList), "Maybe")
 })
 
+
+test_that("an item that is not answered is shown with the translated label in every language", {
+  # The first scenario has no answers at all. composeRmd() fills the items in with
+  # the translated "Not answered" label, which must not be translated a second time
+  # (it is not a translation key, so it failed in every language except English).
+  nothing <- report_scenarios(long)[[1]]
+  compose <- function(language) {
+    composeRmd(
+      answers = nothing,
+      sectionsList = long$sectionsList,
+      headList = long$headList,
+      answerList = long$answerList,
+      language_code = language,
+      save_as = "html",
+      short_checklist = FALSE
+    )
+  }
+  count <- function(rmd, label) {
+    lengths(regmatches(rmd, gregexpr(label, rmd, fixed = TRUE)))
+  }
+
+  in_english <- count(compose("en"), "Not answered")
+  expect_gt(in_english, 10)
+
+  for (language in c("he", "ko", "hu", "de", "zh")) {
+    expect_no_warning(rmd <- compose(language))
+    expect_equal(count(rmd, server_translate("Not answered", language)), in_english, info = language)
+  }
+})

@@ -116,16 +116,20 @@ translations do the following steps:
   text, a blank cell is not accepted by the tests. If a language prefers
   the English word, type the English word into the cell.
 - The English text of a row is the key that the app uses to find its
-  translations. If you change an English text, change the same text in
-  the code or in `inst/app/www/questions.json` as well.
+  translations, without the semicolons (the browser can not handle a
+  semicolon in a key; the text that is shown keeps it). If you change an
+  English text, change the same text in the code or in
+  `inst/app/www/questions.json` as well.
 - If you are adding a new language, add a cell for it to every row and to
   the `languages` list of `translations.json` (the first row holds the
   name of each language written in that language). Add the name of the
   language and a short ISO language code to the
-  `inst/app/www/language_codes.json` file. The languages have to be in
-  the same order in every row of `translations.json` and in
-  `language_codes.json`, because the code of a language is assigned by
-  its position.
+  `inst/app/www/language_codes.json` file. The language has to have the
+  same name (for example “Hebrew”) in the `languages` list, in every row
+  of `translations.json` and in `language_codes.json`, because the code
+  of a language is looked up by its name. The order of the languages
+  does not matter. The script in the next step stops with a message if a
+  language is missing or spelled differently somewhere.
 - Run the code in the `data-raw/transform_json.R` file to transform the
   translations into an acceptable format for the i18n package that
   handles the translations. The `inst/app/www/i18n_locales.json` and the
@@ -134,7 +138,10 @@ translations do the following steps:
   they are overwritten every time the code is run.
 - Run the tests with `testthat::test_local()`. They check that every
   language has a translation for every text, and that every text that the
-  app translates has a key in the translation file.
+  app translates has a key in the translation file. If a translation is
+  missing anyway, the app does not stop: the browser and the report show
+  the English text, and the report also writes a warning to the server
+  log. The tests treat every such gap as a failure.
 - Commit the changes on a new branch, push it, and open a pull request.
 - The translations are part of the app, so a deployed app gets the
   modifications only when it is updated to a version that includes them.

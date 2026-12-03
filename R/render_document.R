@@ -56,7 +56,10 @@ link_label = server_translate("Link to Project Repository", language_code)
   not.answered <- !bundleQuestions %in% names(answers)
   notAnsweredLabel <- server_translate("Not answered", language_code)
   answers[bundleQuestions[not.answered]] <- notAnsweredLabel
-  
+  # The label is already translated. Remember which answers it stands for, so that
+  # composeQuestions() does not translate it again as if it was a stored answer
+  attr(answers, "not_answered") <- bundleQuestions[not.answered]
+
   # We create sections of the rmd file
   sections <- sapply(sectionsList, composeSections, answers = answers, language_code = language_code, save_as = save_as, answerList = answerList)
   
@@ -140,15 +143,20 @@ composeQuestions <- function(question, answers = answers, language_code = NULL, 
  
   # make answers bold, but if it is a comment, show it as a quote
   if( !(question$Type %in% c("comment", "text"))){
-    # If the response is NA we do not translate it
-    resp <- ifelse(
-      answers[[question$Name]] == "NA",
-      answers[[question$Name]],
-      server_translate(
-        answerTranslationKey(answers[[question$Name]], question$AnswerType, answerList),
-        language_code
+    if(question$Name %in% attr(answers, "not_answered")){
+      # composeRmd() filled in the translated "Not answered" label, it is not a stored answer
+      resp <- answers[[question$Name]]
+    } else{
+      # If the response is NA we do not translate it
+      resp <- ifelse(
+        answers[[question$Name]] == "NA",
+        answers[[question$Name]],
+        server_translate(
+          answerTranslationKey(answers[[question$Name]], question$AnswerType, answerList),
+          language_code
+        )
       )
-    )
+    }
     
     # Change syntax based on output format
     answer <- stringr::str_glue(" {ifelse(save_as == 'pdf', '&escape&textbf{', '**')}{resp}{ifelse(save_as == 'pdf', '}', '**')} ")
