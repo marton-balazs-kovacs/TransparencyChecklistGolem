@@ -14,11 +14,11 @@ run_app <- function(
   short_checklist = FALSE
 ) {
   
-  # Load the .json, which defines the structure of the application
+  # The structure of the application, read from the .json files (R/sysdata.rda)
   if (short_checklist) {
-    checklist <- TransparencyChecklistGolem:::short
+    checklist <- short
   } else {
-    checklist <- TransparencyChecklistGolem:::long
+    checklist <- long
   }
   
   with_golem_options(

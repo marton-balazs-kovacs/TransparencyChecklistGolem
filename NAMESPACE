@@ -9,6 +9,8 @@ importFrom(golem,
   favicon,
   with_golem_options
 )
+importFrom(markdown,markdownToHTML)
+importFrom(pkgload,load_all)
 importFrom(shiny,
   HTML,
   NS,

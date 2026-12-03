@@ -6,6 +6,16 @@
 \usage{
 isCompleteQuestion(question, answers)
 }
+\arguments{
+\item{question}{One question of the checklist, as read from the json file.}
+
+\item{answers}{The inputs of the page, see `isComplete()`.}
+}
+\value{
+`TRUE` if the question is answered, or does not have to be (it is a
+  comment or a text, or it is not shown because of the answer to another
+  question), `FALSE` if not.
+}
 \description{
 Validate responses to questions
 }

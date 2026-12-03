@@ -6,6 +6,14 @@
 \usage{
 isValidEmail(x, empty.valid)
 }
+\arguments{
+\item{x}{The text to check, e.g. the email address that was typed.}
+
+\item{empty.valid}{Not used.}
+}
+\value{
+`TRUE` if `x` looks like an email address, `FALSE` if not.
+}
 \description{
 Validate email input
 }

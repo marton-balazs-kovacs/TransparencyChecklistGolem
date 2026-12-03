@@ -7,6 +7,12 @@
 #'
 #' @section Warning: The dynamically created HTML element ids should be namespaced
 #'   in order to reach their inputs from the server side of the modules.
+#'
+#' @param section One section of the checklist, as read from the json file.
+#' @param id The id of the module that the inputs belong to.
+#' @param answers Answers to start with, or `NULL`.
+#' @param answerList The answer options of the checklist that is built: the
+#'   `Answers` of the json file.
 #' 
 renderSection <- function(section, id = NULL, answers = NULL, answerList){
   # creates a tab ( can be changed to a fluidrow if we do not want tabs)

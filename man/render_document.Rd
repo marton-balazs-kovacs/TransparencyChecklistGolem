@@ -35,6 +35,26 @@ composeQuestions(
 
 renderReferences(language_code = NULL)
 }
+\arguments{
+\item{answers}{The answers of the visitor: a named list of the inputs of the page.}
+
+\item{sectionsList}{The sections of the checklist.}
+
+\item{headList}{The items of the header of the checklist.}
+
+\item{answerList}{The answer options of the checklist: the `Answers` of the json
+file.}
+
+\item{language_code}{The code of the language of the report, e.g. `"en"`.}
+
+\item{save_as}{The format of the report: `"pdf"`, `"html"`, `"word"` or `"rtf"`.}
+
+\item{short_checklist}{Whether the report is made for the short checklist.}
+
+\item{section}{One section of the checklist.}
+
+\item{question}{One question of the checklist.}
+}
 \description{
 These functions help to generate the output rmarkdown file containing the filled out
 Transparency Checklist as a string without a template on the fly.

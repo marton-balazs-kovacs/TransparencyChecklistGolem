@@ -4,6 +4,17 @@
 #' These functions help to generate the output rmarkdown file containing the filled out
 #' Transparency Checklist as a string without a template on the fly.
 #'
+#' @param answers The answers of the visitor: a named list of the inputs of the page.
+#' @param sectionsList The sections of the checklist.
+#' @param headList The items of the header of the checklist.
+#' @param answerList The answer options of the checklist: the `Answers` of the json
+#'   file.
+#' @param language_code The code of the language of the report, e.g. `"en"`.
+#' @param save_as The format of the report: `"pdf"`, `"html"`, `"word"` or `"rtf"`.
+#' @param short_checklist Whether the report is made for the short checklist.
+#' @param section One section of the checklist.
+#' @param question One question of the checklist.
+#'
 #' @name render_document
 #' @aliases NULL
 NULL
@@ -233,7 +244,7 @@ renderReferences <- function(language_code = NULL){
 out <- "
 ## &Refs
  
-Aczel, B., Szaszi, B., Sarafoglou, A. Kekecs, Z., Kucharský, Š., Benjamin, D., ... & Wagenmakers, E.-J. (2019). A consensus-based transparency checklist. *Nature Human Behaviour*, 1--3. doi:10.1038/s41562-019-0772-6
+Aczel, B., Szaszi, B., Sarafoglou, A. Kekecs, Z., Kucharsk\u00fd, \u0160., Benjamin, D., ... & Wagenmakers, E.-J. (2019). A consensus-based transparency checklist. *Nature Human Behaviour*, 1--3. doi:10.1038/s41562-019-0772-6
 "
 
   gsub("&Refs", server_translate("References", language_code), out)

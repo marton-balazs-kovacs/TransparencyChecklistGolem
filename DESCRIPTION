@@ -5,7 +5,6 @@ Authors@R: person('Marton', 'Kovacs', email = 'marton.balazs.kovacs@gmail.com', 
 Description: A shiny app for the consensus-based transparency checklist developed by Aczel, et al. (2019). The original shiny application was written by Simon Kucharsky. This is the same app implemented in the golem framework.
 License: MIT + file LICENSE
 Imports: 
-    attempt,
     base64enc,
     config (>= 0.3.1),
     digest,
@@ -15,7 +14,6 @@ Imports:
     jsonlite,
     markdown,
     pkgload,
-    processx,
     purrr,
     RCurl,
     rjson,

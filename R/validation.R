@@ -1,10 +1,24 @@
 #' Validate email input
+#'
+#' @param x The text to check, e.g. the email address that was typed.
+#' @param empty.valid Not used.
+#'
+#' @return `TRUE` if `x` looks like an email address, `FALSE` if not.
 isValidEmail <- function(x, empty.valid) {
   # code from Felix Schönbrodt
   grepl("\\<[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\>", as.character(x), ignore.case = TRUE)
 }
 
 #' Validate all responses
+#'
+#' @param answers The inputs of the page: a named list with an element for every
+#'   question that has been touched.
+#' @param sectionsList The sections of the checklist.
+#' @param headList The items of the header. They do not have to be filled in, so
+#'   they are not checked.
+#'
+#' @return A logical vector with an element for every section: `TRUE` if all the
+#'   questions that are shown in the section have been answered.
 isComplete <- function(answers = NULL, sectionsList = NULL, headList = NULL){
   # First, check whether the answers to the header questions are:
   # complete and valid
@@ -64,6 +78,13 @@ isComplete <- function(answers = NULL, sectionsList = NULL, headList = NULL){
 }
 
 #' Validate responses to questions
+#'
+#' @param question One question of the checklist, as read from the json file.
+#' @param answers The inputs of the page, see `isComplete()`.
+#'
+#' @return `TRUE` if the question is answered, or does not have to be (it is a
+#'   comment or a text, or it is not shown because of the answer to another
+#'   question), `FALSE` if not.
 isCompleteQuestion <- function(question, answers){
   
   # if it's not even a question (comment, text), skip to another question

@@ -6,6 +6,16 @@
 \usage{
 dep_ns(dependency, id)
 }
+\arguments{
+\item{dependency}{The condition under which a question is shown, as written in
+the `Depends` field of the json file, e.g. `".ind_1 == 'Yes'"`.}
+
+\item{id}{The id of the module. It is added to the ids of the items in the
+condition, because the inputs of a module are namespaced.}
+}
+\value{
+The condition as a string that can be used in a `conditionalPanel()`.
+}
 \description{
 Add namespace to dependencies in json
 }

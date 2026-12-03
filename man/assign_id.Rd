@@ -6,6 +6,13 @@
 \usage{
 assign_id(sections)
 }
+\arguments{
+\item{sections}{The sections of the checklist as read from the json file: a list
+of sections, each with a list of `Questions`.}
+}
+\value{
+The sections, with a `Name` for every question that did not have one.
+}
 \description{
 Name the questions (ind_1 ... ind_n) - this slightly reduces the
 tedious filling in of question numbers in .json

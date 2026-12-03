@@ -6,6 +6,16 @@
 \usage{
 renderSection(section, id = NULL, answers = NULL, answerList)
 }
+\arguments{
+\item{section}{One section of the checklist, as read from the json file.}
+
+\item{id}{The id of the module that the inputs belong to.}
+
+\item{answers}{Answers to start with, or `NULL`.}
+
+\item{answerList}{The answer options of the checklist that is built: the
+`Answers` of the json file.}
+}
 \description{
 These functions, first, read the header and the questions sections content and structure
 from the appropriate internal datafile depending on whether a long or short checklist

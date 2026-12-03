@@ -179,3 +179,37 @@ Before deploying a new version:
 - Change the language in the app and check that the texts change.
 - Update every copy of the app that is deployed, because the translations
   are part of the deployed version.
+- Raise `Version` in `DESCRIPTION`, commit, and tag the release (for
+  example `git tag v0.1.0`). The version is shown at the bottom of the
+  About window and in the message that the app gives when a report can
+  not be created, so a deployed copy can be told from an older one.
+- If you updated packages, update `renv.lock` as well (see below).
+
+### Package versions
+
+The versions of the packages that the app uses are fixed in `renv.lock`,
+together with the version of R, as they were when the tests passed.
+Without it, an app that is installed or deployed on a new day gets the
+newest version of every package, and one of them can change how the app
+behaves.
+
+- On a server or in a Docker image, install exactly these versions with
+  `renv::restore()` (run `install.packages("renv")` first).
+  `rsconnect::deployApp()` (to shinyapps.io or Posit Connect) reads
+  `renv.lock` when it is next to `app.R`, and with its default setting
+  (`dependencyResolution = "strict"`) it stops with an error if the
+  packages that are installed on the computer that deploys are not the
+  locked ones. So deploy from a computer whose packages match the lock,
+  for example after `renv::restore()`. This is how the rsconnect
+  documentation describes it, check it with the first deployment.
+- The lock only records the versions. The project does not use renv for
+  development: there is no project library, and nothing changes in how
+  you work.
+- The tests on GitHub install the newest versions of the packages and do
+  not use the lock, so a pull request shows if a new version of a
+  package breaks the app, before the lock is updated.
+- To update the lock: update the packages in your normal library, run
+  `testthat::test_local()` and the checks above, then run
+  `source("dev/update_renv_lock.R")` and commit `renv.lock`. A test
+  fails if a package is added to `DESCRIPTION` without being in the
+  lock.
