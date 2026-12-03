@@ -12,7 +12,7 @@ mod_sections_ui <- function(id, checklist){
   
   sectionsList <- checklist$sectionsList
   
-  sectionsHTML <- lapply(sectionsList, renderSection, id = id)
+  sectionsHTML <- lapply(sectionsList, renderSection, id = id, answerList = checklist$answerList)
   names(sectionsHTML) <- NULL
   sectionsHTML <- do.call(tabsetPanel, c(sectionsHTML, id = NS(id, "sections")))
   

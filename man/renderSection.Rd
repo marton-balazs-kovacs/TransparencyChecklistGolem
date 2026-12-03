@@ -4,7 +4,7 @@
 \alias{renderSection}
 \title{Functions to create the HTML structure of the shiny app dynamically}
 \usage{
-renderSection(section, id = NULL, answers = NULL)
+renderSection(section, id = NULL, answers = NULL, answerList)
 }
 \description{
 These functions, first, read the header and the questions sections content and structure

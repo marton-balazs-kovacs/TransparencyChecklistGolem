@@ -8,7 +8,7 @@
 #' @section Warning: The dynamically created HTML element ids should be namespaced
 #'   in order to reach their inputs from the server side of the modules.
 #' 
-renderSection <- function(section, id = NULL, answers = NULL){
+renderSection <- function(section, id = NULL, answers = NULL, answerList){
   # creates a tab ( can be changed to a fluidrow if we do not want tabs)
   
   tabPanel(
@@ -26,7 +26,7 @@ renderSection <- function(section, id = NULL, answers = NULL){
              column(1)),
 
     # render all fields within this section
-    lapply(section$Questions, customField, id = id, answers = answers),
+    lapply(section$Questions, customField, id = id, answers = answers, answerList = answerList),
     
     # a break line after each section
     fluidRow(hr())
@@ -34,7 +34,7 @@ renderSection <- function(section, id = NULL, answers = NULL){
   
 }
 
-customField <- function(ind, id = NULL, answers = NULL){
+customField <- function(ind, id = NULL, answers = NULL, answerList){
   # if the input is not a question, it is assumed that it is some guidance text in between the items
   if(ind$Type == "text"){
     
@@ -54,12 +54,12 @@ customField <- function(ind, id = NULL, answers = NULL){
                        )
     }
   } else { # render questions
-    customButton(ind, id = id, answers = answers)
+    customButton(ind, id = id, answers = answers, answerList = answerList)
   }
 }
 
 
-customButton <- function(ind, id = NULL, answers = NULL){
+customButton <- function(ind, id = NULL, answers = NULL, answerList){
     
   # Always display unconditional items  
   if(is.null(ind$Depends)){
@@ -80,7 +80,7 @@ customButton <- function(ind, id = NULL, answers = NULL){
                                      #a(ind$href, href = ind$href, target = "_blank"),
                                      #ind$LabelEnd), # this makes the buttons appear horizontally aligned
                               # do not add ns here as it would duplicate ns tag in consequent calls
-                              column(3, switchButtons(ind, id = id, answers = answers)), # create a standard shiny button
+                              column(3, switchButtons(ind, id = id, answers = answers, answerList = answerList)), # create a standard shiny button
                               column(1, br(), # adds exclamation circle next to the item
                                      tags$div(
                                        id = shiny::NS(id, paste0("div", ind$Name, "Checker")),
@@ -108,12 +108,13 @@ customButton <- function(ind, id = NULL, answers = NULL){
 }
 
 
-switchButtons <- function(ind, id = NULL, answers = NULL){
+switchButtons <- function(ind, id = NULL, answers = NULL, answerList){
   # Add module id
   ind$Name <- shiny::NS(id, ind$Name)
   
-  # TODO: Add short and long transparency 
-  answerList <- TransparencyChecklistGolem:::long$answerList
+  # answerList is the one of the checklist that is being built (long or short), it
+  # has no default on purpose so that a call without it fails instead of showing
+  # the options of the other checklist
   # if the AnswerType is specified in the answerList object (from .json), the button options should be rendered from 
   # those options
   # otherwise, the AnswerType is passed directly to the options

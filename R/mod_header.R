@@ -11,7 +11,7 @@ mod_header_ui <- function(id, checklist){
   ns <- NS(id)
   headList <- checklist$headList
   
-  html <- lapply(headList, switchButtons, id = id)
+  html <- lapply(headList, switchButtons, id = id, answerList = checklist$answerList)
   
   tagList(
     fluidRow(

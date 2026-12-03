@@ -160,6 +160,25 @@ test_that("every input of the app ui has a name and every label belongs to an in
   }
 })
 
+test_that("the answer options of the ui come from the checklist that is built", {
+  # The options used to be read from the long checklist whichever checklist was
+  # started, so a change in the answers of the short checklist did not show up
+  modified <- short
+  names(modified$answerList$YesNo)[1] <- "Certainly yes"
+
+  render <- function(checklist) {
+    as.character(htmltools::renderTags(mod_sections_ui("sections", checklist = checklist))$html)
+  }
+  expect_match(render(modified), ">Certainly yes<", fixed = TRUE)
+  expect_false(grepl("Certainly yes", render(short), fixed = TRUE))
+
+  # A call without the answers fails instead of using the options of another checklist
+  expect_error(
+    switchButtons(list(Name = "x", Type = "radio", AnswerType = "YesNo")),
+    "answerList"
+  )
+})
+
 test_that("app server", {
   server <- app_server
   expect_type(server, "closure")
