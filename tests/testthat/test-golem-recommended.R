@@ -56,6 +56,110 @@ test_that("no element id is used twice in the app ui", {
   }
 })
 
+# All the tags of a ui (the tag itself and everything inside it) as a flat list
+html_tags <- function(x) {
+  found <- list()
+  visit <- function(node) {
+    if (is.function(node)) node <- htmltools::as.tags(node)
+    if (inherits(node, "shiny.tag")) {
+      found[[length(found) + 1L]] <<- node
+      visit(node$children)
+    } else if (is.list(node)) {
+      for (child in node) visit(child)
+    }
+  }
+  visit(x)
+  found
+}
+
+# The text inside a tag, including the text of the tags inside it
+tag_text <- function(node) {
+  if (inherits(node, "shiny.tag")) {
+    node <- node$children
+  }
+  if (is.list(node)) {
+    return(trimws(paste(vapply(node, tag_text, character(1)), collapse = " ")))
+  }
+  if (is.character(node)) trimws(paste(node, collapse = " ")) else ""
+}
+
+test_that("every input of the app ui has a name and every label belongs to an input", {
+  # A radio button whose label points to an id that does not exist can not be
+  # selected by clicking its text, and a screen reader can not read its name. The
+  # inputs are named by the question that is written next to them: the widgets
+  # point to it with aria-labelledby, see question_label_id().
+  for (short_checklist in c(FALSE, TRUE)) {
+    checklist <- if (short_checklist) "short" else "long"
+    ui <- with_golem_options(
+      list(
+        short_checklist = short_checklist,
+        checklist = if (short_checklist) short else long
+      ),
+      app_ui()
+    )
+    tags <- html_tags(ui)
+
+    ids <- vapply(tags, function(tag) if (is.null(tag$attribs[["id"]])) NA_character_ else tag$attribs[["id"]], character(1))
+    by_id <- stats::setNames(tags[!is.na(ids)], ids[!is.na(ids)])
+    is_control <- vapply(tags, function(tag) tag$name %in% c("input", "select", "textarea"), logical(1))
+    is_hidden <- vapply(tags, function(tag) identical(tag$attribs[["type"]], "hidden"), logical(1))
+    controls <- tags[is_control & !is_hidden]
+    labels <- Filter(function(tag) tag$name == "label", tags)
+
+    # Make sure that the test really found the inputs of the checklist
+    expect_gt(length(controls), 10)
+    expect_gt(length(labels), 10)
+
+    problems <- character()
+
+    for (label in labels) {
+      target <- label$attribs[["for"]]
+      description <- paste0("<label for=\"", target, "\">", substr(tag_text(label), 1, 40), "</label>")
+
+      if (tag_text(label) == "") {
+        problems <- c(problems, paste("a label without text:", description))
+      }
+      if (!is.null(target) && !(target %in% names(by_id) && by_id[[target]]$name %in% c("input", "select", "textarea"))) {
+        problems <- c(problems, paste("a label that does not point to an input:", description))
+      }
+    }
+
+    # The name of an element is a label that points to it, or the elements it is
+    # labelled by. The elements of the labelled-by ids have to exist and to have text.
+    label_targets <- unlist(lapply(labels, function(label) if (tag_text(label) != "") label$attribs[["for"]]))
+    named <- function(tag) {
+      id <- tag$attribs[["id"]]
+      if (!is.null(id) && id %in% label_targets) {
+        return(TRUE)
+      }
+      labelled_by <- tag$attribs[["aria-labelledby"]]
+      referenced <- strsplit(if (is.null(labelled_by)) "" else labelled_by, "\\s+")[[1]]
+      length(referenced) > 0 && all(vapply(
+        referenced,
+        function(reference) reference %in% names(by_id) && tag_text(by_id[[reference]]) != "",
+        logical(1)
+      ))
+    }
+    radio_groups <- Filter(function(tag) identical(tag$attribs[["role"]], "radiogroup"), tags)
+    expect_gt(length(radio_groups), 5)
+
+    for (tag in c(controls, radio_groups)) {
+      if (!named(tag)) {
+        problems <- c(problems, paste0("has no name: <", tag$name, " id=\"", tag$attribs[["id"]], "\" ", tag$attribs[["type"]], ">"))
+      }
+    }
+
+    expect(
+      length(problems) == 0,
+      paste0(
+        "Problems with the labels of the inputs (", checklist, " checklist):\n",
+        paste0("  - ", utils::head(unique(problems), 15), collapse = "\n"),
+        if (length(unique(problems)) > 15) paste0("\n  ... and ", length(unique(problems)) - 15, " more") else ""
+      )
+    )
+  }
+})
+
 test_that("app server", {
   server <- app_server
   expect_type(server, "closure")

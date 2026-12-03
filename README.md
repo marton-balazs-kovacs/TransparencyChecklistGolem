@@ -64,7 +64,8 @@ TransparencyChecklistGolem::run_app(short_checklist = FALSE)
 
 The repository also contains the translations of the transparency
 checklist in the `inst/app/www/translations.json` document. If you would
-like to provide a new translation please contact …
+like to provide a new translation please contact
+<marton.balazs.kovacs@gmail.com>.
 
 This code is based on the work of Simon Kucharsky
 <https://github.com/BalazsAczel/TransparencyChecklist>.

@@ -75,7 +75,8 @@ customButton <- function(ind, id = NULL, answers = NULL){
     fluidPage( # wrapping into another fluid page makes a slight indentation of the questions from the text fields
     conditionalPanel(condition = ind$Depends,
                      fluidRow(column(1),
-                              column(6, br(), with_i18n(ind$Label, ind$Label)),#, 
+                              # the id lets the input point to the question as its name, see question_label_id()
+                              column(6, br(), with_i18n(tags$span(ind$Label, id = question_label_id(shiny::NS(id, ind$Name))), ind$Label)),#,
                                      #a(ind$href, href = ind$href, target = "_blank"),
                                      #ind$LabelEnd), # this makes the buttons appear horizontally aligned
                               # do not add ns here as it would duplicate ns tag in consequent calls
@@ -95,10 +96,11 @@ customButton <- function(ind, id = NULL, answers = NULL){
   } else { # when the item is a comment, show the commentary section as a standard textArea stretched over the width of the panel
       conditionalPanel(condition = ind$Depends,
                        fluidRow(column(1),
-                                column(10, br(), strong(with_i18n(ind$Label, ind$Label)), br(),
+                                column(10, br(), strong(with_i18n(tags$span(ind$Label, id = question_label_id(shiny::NS(id, ind$Name))), ind$Label)), br(),
                                        tags$style(type = "text/css", "textarea {width:80%}"),
                                        tags$textarea(ifelse(is.null(answers[[ind$Name]]), "", answers[[ind$Name]]),
                                                      id = shiny::NS(id, ind$Name), placeholder = ind$AnswerType,
+                                                     `aria-labelledby` = question_label_id(shiny::NS(id, ind$Name)),
                                                      rows = 5, class = "form-control") |> with_i18n(ind$AnswerType, attribute = "placeholder")
                                        ),
                                 column(1)))
