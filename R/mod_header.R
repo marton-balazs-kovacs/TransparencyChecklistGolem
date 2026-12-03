@@ -81,12 +81,17 @@ mod_header_server <- function(id, checklist){
     })
 
     # validate link
-    observeEvent(input$linkToRepository, {
-      link_valid <- RCurl::url.exists(input$linkToRepository)
+    # The check is a request to another server that blocks this R process while it
+    # waits (see link_is_reachable()), so it waits until the visitor has stopped
+    # typing instead of asking after every key press
+    link <- shiny::debounce(reactive(input$linkToRepository), 1000)
+
+    observeEvent(link(), {
+      link_valid <- link_is_reachable(link())
 
         shinyFeedback::feedbackSuccess(
           inputId   = "linkToRepository",
-          show      = link_valid == TRUE && input$linkToRepository != "",
+          show      = link_valid == TRUE && link() != "",
           text      = " ",
           color     = "black"
         )
@@ -94,7 +99,7 @@ mod_header_server <- function(id, checklist){
         # "The link cannot be accessed."
         shinyFeedback::feedbackWarning(
           inputId   = "linkToRepository",
-          show      = link_valid == FALSE && input$linkToRepository != "",
+          show      = link_valid == FALSE && link() != "",
           text      = NULL,
           color     = "black"
         )

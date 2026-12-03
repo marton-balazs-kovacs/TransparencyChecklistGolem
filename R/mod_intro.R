@@ -64,6 +64,12 @@ mod_intro_server <- function(id){
               img(src = "www/GitHub-Mark-32px.png"),
               href = "https://github.com/BalazsAczel/TransparencyChecklist",
               target = "_blank"
+            ),
+            # The version tells a deployed copy from an older one
+            p(
+              class = "text-muted",
+              style = "font-size: 85%; margin-top: 1em;",
+              paste("TransparencyChecklistGolem", app_version())
             )
           )
         }),

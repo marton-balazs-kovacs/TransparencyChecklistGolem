@@ -1,6 +1,6 @@
 Package: TransparencyChecklistGolem
 Title: Transparency Checklist
-Version: 0.0.0.9000
+Version: 0.1.0
 Authors@R: person('Marton', 'Kovacs', email = 'marton.balazs.kovacs@gmail.com', role = c('cre', 'aut'))
 Description: A shiny app for the consensus-based transparency checklist developed by Aczel, et al. (2019). The original shiny application was written by Simon Kucharsky. This is the same app implemented in the golem framework.
 License: MIT + file LICENSE
@@ -27,7 +27,8 @@ Imports:
     shinyjs,
     shinythemes,
     shinyWidgets,
-    stringr
+    stringr,
+    utils
 Encoding: UTF-8
 LazyData: true
 Suggests: 

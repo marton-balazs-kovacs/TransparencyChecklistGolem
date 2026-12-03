@@ -229,10 +229,7 @@ mod_report_server <- function(id, checklist, answers, language_code){
                                   # tmp_dir = app_sys("app/www/doc"),
                                   ext = paste0(".", input$save_as))
         
-        rmarkdown::render(RmdPath, output_file = out_file,
-                          # output_dir = app_sys("app/www/doc"),
-                          envir = new.env(parent = globalenv())
-                          )
+        render_report(RmdPath, out_file)
         # src_file <- file.path("www/doc", out_file)
         # src_file <- stringr::str_extract(out_file, "www/doc/\\w+.\\w+")
         
@@ -254,9 +251,21 @@ mod_report_server <- function(id, checklist, answers, language_code){
     
     # Show preview modal
     observeEvent(input$preview, {
-      showModal(generatePreview())
-      # Trigger translate notification
-      localize(".shiny-notification-content-text")
+      # An error in an observer ends the session, so the visitor is told about a
+      # report that can not be created instead (see report_failed())
+      modal <- tryCatch(
+        generatePreview(),
+        error = function(e) {
+          report_failed(e, input$save_as, language_code())
+          NULL
+        }
+      )
+
+      if (!is.null(modal)) {
+        showModal(modal)
+        # Trigger translate notification
+        localize(".shiny-notification-content-text")
+      }
     })
 
     #### Download ----
@@ -269,33 +278,39 @@ mod_report_server <- function(id, checklist, answers, language_code){
       },
 
       content = function(file) {
-        # Create the report file in a temporary directory before processing it, in
-        # case we don't have write permissions to the current working dir (which
-        # can happen when deployed).
+        tryCatch({
+          # Create the report file in a temporary directory before processing it, in
+          # case we don't have write permissions to the current working dir (which
+          # can happen when deployed).
 
-        # create a string which copies the structure of the desired rmd file
-        RmdFile <- composeRmd(
-          answers = answers(),
-          sectionsList = checklist$sectionsList,
-          headList = checklist$headList,
-          answerList = checklist$answerList,
-          save_as = input$save_as,
-          language_code = language_code(),
-          short_checklist = golem::get_golem_options("short_checklist")
-          )
+          # create a string which copies the structure of the desired rmd file
+          RmdFile <- composeRmd(
+            answers = answers(),
+            sectionsList = checklist$sectionsList,
+            headList = checklist$headList,
+            answerList = checklist$answerList,
+            save_as = input$save_as,
+            language_code = language_code(),
+            short_checklist = golem::get_golem_options("short_checklist")
+            )
 
-        # print the Rmd document in the console (for debugging)
-        #writeLines(RmdFile)
+          # print the Rmd document in the console (for debugging)
+          #writeLines(RmdFile)
 
-        # store the string as a temporary report.Rmd file
-        tempReport <- file.path(tempdir(), "report.Rmd")
-        writeLines(RmdFile, con = tempReport)
+          # store the string as a temporary report.Rmd file
+          tempReport <- file.path(tempdir(), "report.Rmd")
+          writeLines(RmdFile, con = tempReport)
 
-        # knit the temporary document into a proper pdf (which will be called "report.pdf/html/doc")
-        rmarkdown::render(tempReport, output_file = file,
-                          envir = new.env(parent = globalenv()))
+          # knit the temporary document into a proper pdf (which will be called "report.pdf/html/doc")
+          render_report(tempReport, file)
 
-        showNotification("Downloaded", type = "message", duration = 3, closeButton = FALSE)
+          showNotification("Downloaded", type = "message", duration = 3, closeButton = FALSE)
+        }, error = function(e) {
+          # Tell the visitor what happened and what to try, and write the reason to the log
+          report_failed(e, input$save_as, language_code())
+          # and stop the download: a file that was not created must not be sent
+          stop(e)
+        })
       }
     )
   })
