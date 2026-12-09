@@ -2,10 +2,15 @@
 % Please edit documentation in R/translatable_widgets.R
 \name{pickerInputTranslatable}
 \alias{pickerInputTranslatable}
-\title{blabla}
+\title{Translatable picker input}
 \usage{
 pickerInputTranslatable(inputId, choices)
 }
+\arguments{
+\item{inputId}{The input slot that will be used to access the value.}
+
+\item{choices}{A named vector of the values and the labels. The names are the translation keys of the labels.}
+}
 \description{
-shinyWidgets::pickerInput
+This function hard codes html for shinyWidgets::pickerInput with translatable options
 }

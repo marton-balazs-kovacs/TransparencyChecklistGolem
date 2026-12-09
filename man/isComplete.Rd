@@ -6,6 +6,19 @@
 \usage{
 isComplete(answers = NULL, sectionsList = NULL, headList = NULL)
 }
+\arguments{
+\item{answers}{The inputs of the page: a named list with an element for every
+question that has been touched.}
+
+\item{sectionsList}{The sections of the checklist.}
+
+\item{headList}{The items of the header. They do not have to be filled in, so
+they are not checked.}
+}
+\value{
+A logical vector with an element for every section: `TRUE` if all the
+  questions that are shown in the section have been answered.
+}
 \description{
 Validate all responses
 }

@@ -1,0 +1,41 @@
+# Runs the tests for every pull request and every push to master.
+# Protect the master branch in the repository settings: require a pull request
+# and require the `check` job below to pass before merging.
+name: CI
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+# A newer push to the same branch makes the older run unnecessary
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # The tests render the report in Word, RTF and HTML format
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      # Installs the dependencies listed in DESCRIPTION (all of them are on CRAN)
+      - uses: r-lib/actions/setup-r-dependencies@v2
+
+      - name: Run the tests
+        shell: Rscript {0}
+        run: |
+          options(testthat.progress.max_fails = Inf)
+          testthat::test_local(reporter = "check", stop_on_failure = TRUE)

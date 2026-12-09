@@ -1,3 +1,24 @@
+#' Key of a text in the translation file
+#'
+#' @description The key of a text is the English text without its semicolons.
+#' i18next in the browser (jquery-i18next) splits the `data-i18n` attribute at
+#' every `;` to allow several entries like `[title]key;[placeholder]key2`, and
+#' this can not be changed, so a key must not contain a semicolon. Only the key
+#' loses the semicolons: the texts that are shown, in every language, keep them.
+#'
+#' This is the only place that defines the rule. `with_i18n()` (browser),
+#' `server_translate()` (report) and `data-raw/transform_json.R` (which writes
+#' the keys of `i18n_locales.json`) all call it, so they always agree.
+#'
+#' @param i18n character. The English text, or a vector of them.
+#'
+#' @return The key, or the keys, as character.
+#'
+#' @noRd
+i18n_key <- function(i18n) {
+  gsub(";", "", i18n, fixed = TRUE)
+}
+
 #' with_i18n
 #'
 #' @description Add i18n to the tag. If character value is provided instead
@@ -28,12 +49,9 @@ with_i18n <- function(
     if (is.null(i18n)) stop("Please provide a key as a string for the translation in the i18n parameter!")
   }
   
-  # Remove semicolon from the i18n code automatically
-  # Not a generalized solution but an easy DIV for our case
-  if (stringr::str_detect(i18n, ";")) {
-    i18n <- stringr::str_remove_all(i18n, ";")
-  }
-  
+  # A semicolon in the key would split the data-i18n attribute, see i18n_key()
+  i18n <- i18n_key(i18n)
+
   # Append translator data attribute
   htmltools::tagAppendAttributes(
     tag,
@@ -117,38 +135,97 @@ get_language <- function(
   )
 }
 
+#' Read the translations
+#'
+#' @description The translations are part of the app (inst/app/www/i18n_locales.json),
+#' so the code and the translations that are deployed together always match. The file
+#' does not change while the app is running, so it is read only once per R process.
+#'
+#' @param path character. Path to the JSON file containing the translations
+#'
+#' @noRd
+translations_cache <- new.env(parent = emptyenv())
+
+read_translations <- function(path = app_sys("app/www/i18n_locales.json")) {
+  if (is.null(translations_cache[[path]])) {
+    translations_cache[[path]] <- rjson::fromJSON(file = path)
+  }
+
+  translations_cache[[path]]
+}
+
+#' Find a translation
+#'
+#' @param locales list. The translations, see read_translations()
+#' @param language_code character. Language code of the language
+#' @param key character. Key of the text, without semicolons
+#'
+#' @return The translation, or NULL if the language does not have a usable
+#' (non-empty) translation of the key.
+#'
+#' @noRd
+find_translation <- function(locales, language_code, key) {
+  if (is.null(language_code)) {
+    return(NULL)
+  }
+
+  translation <- purrr::pluck(locales, language_code, "translation", key)
+
+  if (is.character(translation) && length(translation) == 1 && !is.na(translation) && nzchar(trimws(translation))) {
+    translation
+  } else {
+    NULL
+  }
+}
+
 #' Server side translator
-#' 
+#'
 #' @description This is a simple function for doing server side translations.
 #' Not an ideal solution but I do not want to use shiny.i18n on top of the gemstones' functions.
+#'
+#' A missing translation does not stop the report. If the language has no
+#' translation (missing or empty) the English text is used, and if the text is
+#' not in the translation file at all, the text itself is used because the key is
+#' the English text. Both cases give a warning so the gap shows up in the logs.
+#' The tests check that no translation is missing, so a warning means that the
+#' translation file and the code do not match.
+#'
 #' @param i18n character. Key of text to be translated
 #' @param language_code character. Language code of the output language
-#' @param local character. Either a path or a URL to the JSON file containing the translations
-#' 
+#'
 #' @noRd
-server_translate <- function(i18n, language_code = NULL, local = "https://raw.githubusercontent.com/marton-balazs-kovacs/TransparencyChecklistGolem/master/inst/app/www/i18n_locales.json") {
+server_translate <- function(i18n, language_code = NULL) {
+  stopifnot(is.character(i18n), length(i18n) == 1, !is.na(i18n))
+
   # Get the JSON containing localization
-  # Use app_sys("app/www/i18n_locales.json") for loading the translations from a local file
-  local <- rjson::fromJSON(file = local)
-  
-  # Filter by language code
-  lang <- purrr::pluck(local, language_code, "translation")
-  
-  # Remove semicolon from the i18n code automatically
-  # Not a generalized solution but an easy DIV for our case
-  if (stringr::str_detect(i18n, ";")) {
-    i18n <- stringr::str_remove_all(i18n, ";")
-  }
-  
-  # Get translation by key
-  translation <- purrr::pluck(lang, i18n)
-  
-  # Validate result
-  if (is.null(translation)) {
-    stop(paste("Can't find the key in the local JSON:", i18n))
-  } else {
+  locales <- read_translations()
+
+  key <- i18n_key(i18n)
+
+  translation <- find_translation(locales, language_code, key)
+  if (!is.null(translation)) {
     return(translation)
   }
+
+  # The language has no translation, use the English text
+  translation <- find_translation(locales, "en", key)
+  if (!is.null(translation)) {
+    warning(
+      sprintf(
+        "No translation of \"%s\" in the language \"%s\", the English text is used.",
+        key, if (is.null(language_code)) "(none)" else language_code
+      ),
+      call. = FALSE
+    )
+    return(translation)
+  }
+
+  # English does not have the text either, the key is the English text
+  warning(
+    sprintf("The text \"%s\" is not in the translation file, it is used as it is.", i18n),
+    call. = FALSE
+  )
+  i18n
 }
 
 #' Transform dataframe to list

@@ -1781,7 +1781,7 @@
       "Feedback and recommendations for an update of the checklist can be provided here:": "ניתן לספק משוב והצעות לעדכון הרשימה כאן:",
       "Title of the Study": "כותרת המחקר",
       "All Authors [Given name(s) Surname]": "כל הכותבים [שם פרטי שם משפחה;]",
-      "Corresponding author's email address": "כתובת האימייל של החוקר\\ת המכותב\\ת",
+      "Corresponding author's email address": "כתובת האימייל של החוקר/ת המכותב/ת",
       "Link to Project Repository": "קישור לארכיון הפרוייקט",
       "PREREGISTRATION SECTION": "סעיף רישום מקדים (פרה-רגיסטרציה)",
       "Prior to analyzing the complete data set, a time-stamped preregistration was posted in an independent, third-party registry for the data analysis plan.": "לפני ניתוח כל הנתונים, רישום מקדים עם חותמת-זמן של התכנית לניתוח הנתונים פורסם במאגר צד-שלישי ובלתי תלוי.",
@@ -2312,9 +2312,7 @@
       "Generate Report": "리포트 작성",
       "Code": "코드 보기",
       "A report can be downloaded after all questions in each section have been answered.": "각 섹션의 모든 질문에 응답하신 후 리포트를 다운받을 수 있습니다.",
-      "About": [
-        {}
-      ],
+      "About": "소개",
       "What is the Transparency Checklist?": "투명성 체크리스트란?",
       "The Transparency Checklist is a comprehensive checklist that researchers can use to improve and document the transparency of their research. This checklist was developed for social and behavioral scientists who conduct and report confirmatory research on primary data. Nevertheless, several of the checklist items may also be relevant for other approaches and disciplines. For purely exploratory research, only the last 5 items of this short checklist apply.": "투명성 체크리스트는 연구자들이 연구의 투명성을 제고하고 기록하는 데 사용할 수 있는 포괄적인 체크리스트입니다. 이 체크리스트는 1차 자료를 수집하여 확증연구를 실시 및 보고하는 사회행동과학자들을 위하여 만들어졌습니다. 하지만 여러 문항의 경우 다른 접근 및 분야의 연구에도 해당될 수 있습니다. 전적으로 탐색적인 연구 경우, 단축판 체크리스트의 마지막 5항목만이 해당됩니다.",
       "How to use it?": "사용방법?",
