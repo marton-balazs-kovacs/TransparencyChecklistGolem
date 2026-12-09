@@ -1,0 +1,9 @@
+.git
+.github
+.Rproj.user
+.Rhistory
+.Rdata
+rsconnect
+dev
+tests
+*.Rproj
