@@ -251,8 +251,17 @@ that all users of the server, including the `shiny` user that runs the
 apps, can read. Run this as root, from the folder of the repository:
 
 ``` sh
-sudo Rscript -e 'install.packages("renv"); renv::restore(lockfile = "renv.lock", library = .Library.site[1], prompt = FALSE)'
+sudo env RENV_CONFIG_REPOS_OVERRIDE="https://p3m.dev/cran/__linux__/$(lsb_release -cs)/latest" \
+  Rscript -e 'install.packages("renv"); renv::restore(lockfile = "renv.lock", library = .Library.site[1], prompt = FALSE)'
 ```
+
+The lock names CRAN as the source of the packages, which means that they
+are compiled on the server, and that takes a long time and needs
+compilers and more system libraries. `RENV_CONFIG_REPOS_OVERRIDE` makes
+renv download the same versions as binaries from Posit Package Manager
+instead (this is what the `Dockerfile` does). Binaries exist for the
+supported Ubuntu and Debian releases; on others renv falls back to
+compiling, or you can leave the variable out.
 
 If your R has no site library, give the path of a library that the
 `shiny` user can read, and add it to `R_LIBS_SITE` in

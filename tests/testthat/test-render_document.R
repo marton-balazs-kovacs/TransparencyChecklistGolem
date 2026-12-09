@@ -58,3 +58,26 @@ test_that("an item that is not answered is shown with the translated label in ev
     expect_equal(count(rmd, server_translate("Not answered", language)), in_english, info = language)
   }
 })
+
+test_that("the pdf report starts a new page after each section with the LaTeX command", {
+  compose <- function(save_as) {
+    composeRmd(
+      answers = report_answers(),
+      sectionsList = long$sectionsList,
+      headList = long$headList,
+      answerList = long$answerList,
+      language_code = "en",
+      save_as = save_as,
+      short_checklist = FALSE
+    )
+  }
+  pdf_lines <- strsplit(compose("pdf"), "\n")[[1]]
+
+  # A backslash and an n in the template are read as a newline, which leaves
+  # the text "ewpage" in the report
+  expect_false(any(grepl("ewpage", pdf_lines) & !grepl("\\newpage", pdf_lines, fixed = TRUE)))
+  expect_equal(sum(pdf_lines == "\\newpage"), length(long$sectionsList))
+
+  # The other formats separate the sections with a horizontal rule
+  expect_false(grepl("newpage", compose("html"), fixed = TRUE))
+})

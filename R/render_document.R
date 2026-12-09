@@ -99,7 +99,7 @@ composeSections <- function(section, answers = NULL, language_code = NULL, save_
 
 &Questions
 
-{ifelse(save_as == 'pdf', '\\newpage', '***')}
+{ifelse(save_as == 'pdf', '&escape&newpage', '***')}
 ",
 save_as = save_as
 )
