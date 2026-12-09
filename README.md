@@ -213,3 +213,79 @@ behaves.
   `source("dev/update_renv_lock.R")` and commit `renv.lock`. A test
   fails if a package is added to `DESCRIPTION` without being in the
   lock.
+
+### Hosting on your own Shiny Server
+
+This section describes how to run the app on a server that has (open
+source) Shiny Server installed, on Ubuntu or Debian. The steps were
+written from the Shiny Server documentation and the `Dockerfile` of this
+repository, and have not been tried on a real Shiny Server yet, so check
+them with the first deployment. If you can run Docker on the server,
+`docker build -t transparency-checklist .` and
+`docker run -d -p 3838:3838 transparency-checklist` give the same app
+without these steps.
+
+The app is an R package. Shiny Server does not run the package itself:
+you install the package into the R library of the server, and put a
+one-line `app.R` into the app folder of Shiny Server that starts it.
+
+**1. System requirements.** Install R in the version of `renv.lock` (see
+the first lines of the file, other versions usually work but renv warns
+about them), and the programs that create the reports. The PDF report is
+compiled by xelatex and needs the fonts named in `R/render_document.R`:
+
+``` sh
+sudo apt-get install pandoc curl libcurl4-openssl-dev libssl-dev libxml2-dev libuv1-dev \
+  texlive-xetex texlive-latex-recommended texlive-fonts-recommended \
+  texlive-lang-chinese texlive-lang-cjk texlive-lang-other \
+  texlive-lang-cyrillic texlive-lang-greek texlive-lang-arabic \
+  lmodern fonts-freefont-ttf fonts-noto-cjk
+```
+
+The `Dockerfile` has the same list, and it is the one that was tested.
+The server also needs to reach the internet, because the app checks if
+the repository link of the visitor can be opened.
+
+**2. Packages.** Install the locked package versions into the library
+that all users of the server, including the `shiny` user that runs the
+apps, can read. Run this as root, from the folder of the repository:
+
+``` sh
+sudo Rscript -e 'install.packages("renv"); renv::restore(lockfile = "renv.lock", library = .Library.site[1], prompt = FALSE)'
+```
+
+If your R has no site library, give the path of a library that the
+`shiny` user can read, and add it to `R_LIBS_SITE` in
+`/usr/lib/R/etc/Renviron.site`. Do not install the packages into your
+own home folder: the `shiny` user cannot read it, and the app then fails
+to start with a message about a missing package.
+
+**3. The app.** Install the package from the repository, then create the
+app folder:
+
+``` sh
+sudo R CMD INSTALL .
+sudo mkdir -p /srv/shiny-server/transparency-checklist
+echo 'TransparencyChecklistGolem::run_app(short_checklist = FALSE)' | \
+  sudo tee /srv/shiny-server/transparency-checklist/app.R
+```
+
+The app is now at `http://your-server:3838/transparency-checklist/`. Use
+`short_checklist = TRUE` in a second folder to serve the short
+checklist. If you use another port or a reverse proxy, see
+`/etc/shiny-server/shiny-server.conf`.
+
+**4. Check it.** Open the app, answer the first item of the
+preregistration section with “Yes”, and download the report in all four
+formats, in at least one language that is not written in the Latin
+script. The PDF is the one that fails when a font is missing;
+`fc-list | grep -iE "FreeSerif|Noto Serif CJK"` shows if the fonts are
+installed. The logs are in `/var/log/shiny-server/`.
+
+**5. Updating.** The translations are part of the package, so a new
+version of the app needs a new installation: `git pull`,
+`sudo R CMD INSTALL .` (after `renv::restore()` as above if `renv.lock`
+changed), and
+`touch /srv/shiny-server/transparency-checklist/restart.txt` so that
+Shiny Server starts the app again with the new version. The version is
+shown at the bottom of the About window.
