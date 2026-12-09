@@ -157,12 +157,14 @@ that the app translates has a translation in every language, that the
 generated translation files match `inst/app/www/translations.json`, that
 `R/sysdata.rda` matches the question files, and that the report can be
 generated in Word, RTF, and HTML format. The tests do not need an
-internet connection. The PDF output is compiled by xelatex and needs
-fonts that are installed on the computer, so the PDF test is skipped on
-GitHub. It runs on your computer if `xelatex` (for example from
+internet connection. The PDF output is compiled by xelatex, and by
+lualatex for the languages that are written from right to left (Arabic,
+Persian, Hebrew), and needs fonts that are installed on the computer, so
+the PDF test is skipped on GitHub. It runs on your computer if `xelatex` (for example from
 `tinytex::install_tinytex()`) and the FreeSerif font (on Linux Mint or
 Ubuntu: `sudo apt install fonts-freefont-ttf`) are installed, and
-renders the report in six languages with different scripts.
+renders the report in seven languages with different scripts (the
+right-to-left ones only if `lualatex` is installed too).
 
 Protect the master branch in the settings of the GitHub repository:
 require a pull request and require the `check` status to pass before
@@ -232,11 +234,12 @@ one-line `app.R` into the app folder of Shiny Server that starts it.
 **1. System requirements.** Install R in the version of `renv.lock` (see
 the first lines of the file, other versions usually work but renv warns
 about them), and the programs that create the reports. The PDF report is
-compiled by xelatex and needs the fonts named in `R/render_document.R`:
+compiled by xelatex (lualatex for Arabic, Persian and Hebrew) and needs the
+fonts named in `R/render_document.R`:
 
 ``` sh
 sudo apt-get install pandoc curl libcurl4-openssl-dev libssl-dev libxml2-dev libuv1-dev \
-  texlive-xetex texlive-latex-recommended texlive-fonts-recommended \
+  texlive-xetex texlive-luatex texlive-latex-recommended texlive-fonts-recommended \
   texlive-lang-chinese texlive-lang-cjk texlive-lang-other \
   texlive-lang-cyrillic texlive-lang-greek texlive-lang-arabic \
   lmodern fonts-freefont-ttf fonts-noto-cjk

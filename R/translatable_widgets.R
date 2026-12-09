@@ -88,8 +88,16 @@ radioButtonTranslatableOption <- function(choice, inputId, index) {
 #'
 #' @inheritParams pickerInputTranslatable
 #' @param rows The number of rows of the text area.
-textAreaInputTranslatable <- function(inputId, rows) {
-  div(class = "form-group shiny-input-container",
-      tags$textarea(class = "form-control", id = inputId, rows = rows, `aria-labelledby` = question_label_id(inputId))
-  )
+#' @param placeholder The English text shown in the empty text area, which the
+#'   browser translates. `NULL` for no placeholder.
+textAreaInputTranslatable <- function(inputId, rows, placeholder = NULL) {
+  textarea <- tags$textarea(class = "form-control", id = inputId, rows = rows, `aria-labelledby` = question_label_id(inputId))
+
+  if (!is.null(placeholder)) {
+    textarea <- textarea |>
+      htmltools::tagAppendAttributes(placeholder = placeholder) |>
+      with_i18n(placeholder, attribute = "placeholder")
+  }
+
+  div(class = "form-group shiny-input-container", textarea)
 }

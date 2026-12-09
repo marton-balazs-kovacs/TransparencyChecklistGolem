@@ -19,10 +19,58 @@
 #' @aliases NULL
 NULL
 
+#' Language and fonts of the pdf report
+#'
+#' @description
+#' The pdf is compiled with xelatex, with Chinese as the main language of the
+#' document so that the Chinese and Korean texts get the right line breaking. This
+#' is not good for the languages that are written from right to left. With Chinese
+#' as the main language the letters of Arabic, Persian and Hebrew are not joined
+#' and the words are in the wrong order, and a text in Latin script inside them is
+#' turned around. These languages are compiled with lualatex instead, which
+#' orders mixed text correctly, with the language of the report as the main
+#' language and the script of the language for the font.
+#'
+#' @param language_code The code of the language of the report, e.g. `"fa"`.
+#'
+#' @return A list with the `engine`, the `header_includes` and the
+#'   `language_lines` of the YAML header of the report.
+#' @noRd
+pdf_settings <- function(language_code) {
+  rtl_scripts <- c(ar = "Arabic", fa = "Arabic", he = "Hebrew")
+
+  if (language_code %in% names(rtl_scripts)) {
+    return(list(
+      engine = "lualatex",
+      header_includes = paste0("  - \\babelfont{rm}[Script=", rtl_scripts[[language_code]], "]{FreeSerif}"),
+      language_lines = "dir: rtl"
+    ))
+  }
+
+  list(
+    engine = "xelatex",
+    header_includes = paste(
+      "  - \\usepackage{ctex}",
+      "  - \\setCJKmainfont{Noto Serif CJK SC}",
+      "  - \\usepackage{fontspec}",
+      "  - \\setmainfont{FreeSerif}",
+      "  - \\newfontfamily\\arabicfont{FreeSerif}",
+      "  - \\newfontfamily\\cyrillicfont{FreeSerif}",
+      "  - \\newfontfamily\\hebrewfont{FreeSerif}",
+      "  - \\newfontfamily\\greekfont{FreeSerif}",
+      "  - \\newfontfamily\\hangulfont{Noto Serif CJK KR}",
+      sep = "\n"
+    ),
+    language_lines = "babel-lang: chinese-simplified"
+  )
+}
+
 #' @rdname render_document
 composeRmd <- function(answers = NULL, sectionsList = NULL, headList = NULL, answerList = NULL, language_code = NULL, save_as = "pdf", short_checklist = NULL){
   # Get subtitle based on short or long checklist
   subtitle <- ifelse(short_checklist, "Transparency Report 1.0 (short, 12 items)", "Transparency Report 1.0 (full, 36 items)")
+  # The language and the fonts of the pdf, see pdf_settings()
+  pdf <- pdf_settings(language_code)
   # First, we create the YAML header of the rmd file (be carefully about indentation, can automatically generate another header which screws everything)
   headYaml <- stringr::str_glue(
 "---
@@ -31,20 +79,12 @@ subtitle: '{sub_title}'
 author: '{author_names}'
 date: '{format(Sys.time(), '%d/%m/%Y')}'
 header-includes:
-  - \\usepackage{{ctex}}
-  - \\setCJKmainfont{{Noto Serif CJK SC}}
-  - \\usepackage{{fontspec}}
-  - \\setmainfont{{FreeSerif}}
-  - \\newfontfamily\\arabicfont{{FreeSerif}}
-  - \\newfontfamily\\cyrillicfont{{FreeSerif}}
-  - \\newfontfamily\\hebrewfont{{FreeSerif}}
-  - \\newfontfamily\\greekfont{{FreeSerif}}
-  - \\newfontfamily\\hangulfont{{Noto Serif CJK KR}}
+{pdf$header_includes}
 lang: {language_code}
 output: 
   {paste0(save_as, '_document')}:
-    {ifelse(save_as == 'pdf', 'latex_engine: xelatex', 'default')}
-babel-lang: chinese-simplified
+    {ifelse(save_as == 'pdf', paste0('latex_engine: ', pdf$engine), 'default')}
+{pdf$language_lines}
 ---
 
 {corr_author_label}: [{corresponding_email}]({corresponding_email})

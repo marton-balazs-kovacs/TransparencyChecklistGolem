@@ -11,14 +11,15 @@
 FROM rocker/r-ver:4.6.2
 
 # pandoc and the libraries of the R packages (libcurl is for RCurl, libuv for fs).
-# The PDF report is compiled by xelatex and needs the FreeSerif font and the
+# The PDF report is compiled by xelatex (lualatex for the languages written from
+# right to left) and needs the FreeSerif font and the
 # Noto CJK fonts named in R/render_document.R, and the TeX packages for the
 # Chinese (ctex) and the other languages of the translations.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       pandoc \
       curl libcurl4-openssl-dev libssl-dev libxml2-dev libuv1-dev \
-      texlive-xetex texlive-latex-recommended texlive-fonts-recommended \
+      texlive-xetex texlive-luatex texlive-latex-recommended texlive-fonts-recommended \
       texlive-lang-chinese texlive-lang-cjk texlive-lang-other \
       texlive-lang-cyrillic texlive-lang-greek texlive-lang-arabic \
       lmodern fonts-freefont-ttf fonts-noto-cjk \

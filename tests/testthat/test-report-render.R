@@ -91,12 +91,17 @@ test_that("the report is rendered as pdf in languages with different scripts", {
     en = "Latin",
     he = "Hebrew, right to left",
     ar = "Arabic, right to left",
+    fa = "Persian, right to left",
     ru = "Cyrillic",
     zh = "Chinese",
     ko = "Korean"
   )
 
   for (language in names(languages)) {
+    # The languages that are written from right to left are compiled with lualatex
+    if (pdf_settings(language)$engine == "lualatex" && Sys.which("lualatex") == "") {
+      next
+    }
     report <- tryCatch(render_test_report(language, "pdf", "pdf"), error = function(e) e)
 
     if (inherits(report, "error")) {

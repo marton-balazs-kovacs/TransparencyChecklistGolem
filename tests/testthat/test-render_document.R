@@ -81,3 +81,45 @@ test_that("the pdf report starts a new page after each section with the LaTeX co
   # The other formats separate the sections with a horizontal rule
   expect_false(grepl("newpage", compose("html"), fixed = TRUE))
 })
+
+test_that("the pdf of a right-to-left language is compiled for its own language and script", {
+  # With Chinese as the main language of the document (what the other languages
+  # use) the letters of Arabic and Persian are not joined, the words are in the
+  # wrong order and a text in Latin script inside them is turned around
+  for (language in c("ar", "fa", "he")) {
+    rmd <- composeRmd(
+      answers = report_answers(),
+      sectionsList = long$sectionsList,
+      headList = long$headList,
+      answerList = long$answerList,
+      language_code = language,
+      save_as = "pdf",
+      short_checklist = FALSE
+    )
+    header <- sub("\n---\n.*$", "", rmd)
+
+    expect_match(header, "latex_engine: lualatex", fixed = TRUE, info = language)
+    expect_match(header, "\ndir: rtl", fixed = TRUE, info = language)
+    expect_match(header, paste0("\nlang: ", language, "\n"), fixed = TRUE, info = language)
+    expect_match(header, if (language == "he") "Script=Hebrew" else "Script=Arabic", fixed = TRUE, info = language)
+    expect_no_match(header, "chinese-simplified", fixed = TRUE, info = language)
+  }
+
+  # The other languages are not changed
+  for (language in c("en", "ru", "zh", "ko")) {
+    rmd <- composeRmd(
+      answers = report_answers(),
+      sectionsList = long$sectionsList,
+      headList = long$headList,
+      answerList = long$answerList,
+      language_code = language,
+      save_as = "pdf",
+      short_checklist = FALSE
+    )
+    header <- sub("\n---\n.*$", "", rmd)
+
+    expect_match(header, "latex_engine: xelatex", fixed = TRUE, info = language)
+    expect_match(header, "babel-lang: chinese-simplified", fixed = TRUE, info = language)
+    expect_no_match(header, "dir: rtl", fixed = TRUE, info = language)
+  }
+})

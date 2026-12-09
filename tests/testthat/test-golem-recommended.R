@@ -195,3 +195,21 @@ test_that(
     golem::expect_running(sleep = 5)
   }
 )
+
+test_that("every empty text box tells what to write, in the language of the page", {
+  # The explanation box used to have a placeholder that was not a text of the
+  # checklist ("bla"), and later none at all
+  for (checklist in list(long, short)) {
+    html <- as.character(htmltools::renderTags(mod_sections_ui("sections", checklist = checklist))$html)
+    boxes <- regmatches(html, gregexpr("<textarea[^>]*>", html))[[1]]
+
+    expect_gt(length(boxes), 1)
+    for (box in boxes) {
+      # The placeholder is the text of the checklist, and the browser translates it
+      placeholder <- sub('^.*\\splaceholder="([^"]*)".*$', "\\1", box)
+      expect_true(grepl("placeholder=", box, fixed = TRUE), info = box)
+      expect_match(box, paste0('data-i18n="[placeholder]', placeholder, '"'), fixed = TRUE)
+    }
+    expect_true(any(grepl(checklist$answerList$Explain, boxes, fixed = TRUE)))
+  }
+})
